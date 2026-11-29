@@ -40,15 +40,21 @@ Variables de entorno (ver `.env.example`):
 | `GOOGLE_CLIENT_SECRET` | OAuth client secret de Google. |
 | `JWT_KEY` | Clave HS256 en base64 (32 bytes), misma en Usuarios e Itinerarios. |
 | `FRONTEND_BASE_URL` | URL del frontend para el callback OAuth (default `http://localhost:5173`). |
-| `OLLAMA_BASE_URL` | URL de Ollama para Itinerarios. |
-| `OLLAMA_MODEL` | Modelo de Ollama. |
+| `LLM_PROVIDER` | `Anthropic` (default) u `Ollama`. |
+| `ANTHROPIC_API_KEY` | API key de Claude. Obligatoria si el proveedor es Anthropic. |
+| `ANTHROPIC_MODEL` | Modelo Claude (default `claude-haiku-5-5`). |
+| `ANTHROPIC_VERSION` | Versión de la API (default `2026-10-21`). |
+| `OLLAMA_BASE_URL` | URL de Ollama (alternativa). |
+| `OLLAMA_MODEL` | Modelo de Ollama (alternativa). |
 
 ## Asistente RAG
 
 El asistente de Itinerarios usa:
 
 - reglas deterministas para intención y aclaraciones;
-- Ollama opcional (`Asistente__LlmEnabled`, `Asistente__LlmGenerarMensaje`);
+- Claude Haiku 5.5 como proveedor LLM principal (`Llm:Provider=Anthropic`);
+- Ollama como alternativa local (`Llm:Provider=Ollama`);
+- `Asistente__LlmEnabled` y `Asistente__LlmGenerarMensaje` para habilitar intención y mensajes;
 - Redis para rate limiting distribuido;
 - fallback en memoria si Redis no está disponible.
 

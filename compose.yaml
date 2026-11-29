@@ -88,9 +88,17 @@ services:
       Jwt__Audience: TouringGo
       Lugares__BaseUrl: "http://lugares-api:8080"
       Usuarios__BaseUrl: "http://usuarios-api:8080"
+      Llm__Provider: "${LLM_PROVIDER:-Anthropic}"
+      Llm__Anthropic__ApiKey: "${ANTHROPIC_API_KEY}"
+      Llm__Anthropic__Model: "${ANTHROPIC_MODEL:-claude-haiku-5-5}"
+      Llm__Anthropic__Version: "${ANTHROPIC_VERSION:-2026-10-21}"
       Ollama__BaseUrl: "${OLLAMA_BASE_URL:-http://host.docker.internal:11434}"
       Ollama__Model: "${OLLAMA_MODEL:-llama3.2}"
       Asistente__Enabled: "true"
+      Asistente__LlmEnabled: "true"
+      Asistente__LlmGenerarMensaje: "true"
+      Asistente__IntentTimeoutSeconds: "30"
+      Asistente__GenerationTimeoutSeconds: "45"
       Asistente__RateLimit__RedisConnectionString: "redis:6379,abortConnect=false"
     depends_on:
       itinerarios-db:
