@@ -134,23 +134,48 @@ El script informa:
 
 Para probar rate limiting, subir `Requests` por encima de `Asistente:RateLimit:PermitLimitPorViaje`.
 
-## 13. Ollama off/on
+## 13. Proveedor LLM (Claude / Ollama)
 
-Con Ollama deshabilitado el smoke debe seguir funcionando mediante reglas y fallback determinista:
+Claude Haiku 5.5 es el proveedor principal. Requiere:
+
+```yaml
+Llm__Provider: "Anthropic"
+Llm__Anthropic__ApiKey: "${ANTHROPIC_API_KEY}"
+Llm__Anthropic__Model: "claude-haiku-5-5"
+Asistente__LlmEnabled: "true"
+Asistente__LlmGenerarMensaje: "true"
+```
+
+Para usar Ollama como alternativa:
+
+```yaml
+Llm__Provider: "Ollama"
+Ollama__BaseUrl: "http://host.docker.internal:11434"
+Ollama__Model: "llama3.2"
+```
+
+Con el LLM deshabilitado el smoke debe seguir funcionando mediante reglas y fallback determinista:
 
 ```yaml
 Asistente__LlmEnabled: "false"
 Asistente__LlmGenerarMensaje: "false"
 ```
 
-Con Ollama habilitado y disponible se pueden probar intención y generación:
+Si el proveedor no responde, el asistente no debe fallar: debe usar el fallback y registrar `llm_error`/`llm_timeout`.
 
-```yaml
-Asistente__LlmEnabled: "true"
-Asistente__LlmGenerarMensaje: "true"
+Para verificar la intención con LLM, mandar una paráfrasis débil:
+
+```powershell
+$smoke = .\scripts\smoke-asistente.ps1 -KeepViaje
+$viajeId = $smoke.ViajeId
+$body = @{ mensaje = "Quiero caminar menos entre las paradas"; numeroDia = 1; historial = @() } | ConvertTo-Json
+Invoke-RestMethod -Method Post `
+  -Uri "http://localhost:8000/itinerarios/api/viajes/$viajeId/asistente" `
+  -Headers @{ Authorization = "Bearer <TOKEN>" } `
+  -ContentType "application/json" -Body $body
 ```
 
-Si Ollama no responde, el asistente no debe fallar: debe usar el fallback y registrar `llm_error`/`llm_timeout`.
+En logs se espera `intent_llm llm_ok`; la respuesta debe traer `accion.tipo = "RefinarItinerario"`. La frase canónica “Que quede más cerca” funciona sin LLM.
 
 ## Checkpoints
 
@@ -159,4 +184,6 @@ Si Ollama no responde, el asistente no debe fallar: debe usar el fallback y regi
 - Paso 6: acepta `categoriaCodigos` (mandar `categoriaIds` ��' 400).
 - Paso 7: `paradas` con turno por orden (no depende del turno del lugar).
 - Asistente: capacidades, consulta, aclaración y aplicar responden según contrato.
+- Asistente LLM: paráfrasis débil → `intent_llm llm_ok` + `refinamiento`.
+- La API key de Anthropic no aparece en logs ni en el repo.
 - Load test: sin `500` inesperados; `429` solo al superar el límite.
